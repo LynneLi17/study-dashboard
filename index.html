@@ -1,0 +1,344 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>期末复习看板</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f5f5f7;color:#1d1d1f;font:17px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif}main{max-width:1040px;margin:auto;padding:32px 24px 80px}header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{border-bottom:1px solid #d6d6da;padding-bottom:16px}small,p,summary{color:#56565d}section{margin-top:24px;background:white;border-radius:24px;padding:32px;box-shadow:0 4px 12px #00000009}h1,h2,h3,p{margin:0}h1{font-size:clamp(32px,5vw,56px);letter-spacing:-.04em}h2{font-size:26px}h3{font-size:18px}.hero{background:#101114;color:white;padding:40px}.hero small{color:#c0c1c7}.num{font-size:80px;line-height:1;font-weight:600;letter-spacing:-.06em}.track{height:6px;background:#e2e2e6;border-radius:8px;overflow:hidden;margin:8px 0}.hero .track{background:#37383b;margin-top:32px}.fill{height:100%;background:#57585e}.hero .fill{background:white}.task,article{border-top:1px solid #e5e5e8;padding:16px 0}.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:16px 0}button,input,select{font:inherit}button,input[type=date],select,input[type=text],input[type=number]{border:1px solid #d4d4d8;border-radius:12px;background:white;padding:7px 12px;max-width:100%}button{cursor:pointer;border-radius:99px;font-size:14px}.primary{background:#0071e3;color:white;border:0}button:hover{background:#ededf0}.primary:hover{background:#005dbb}:focus-visible{outline:3px solid #0071e3;outline-offset:3px}input[type=checkbox]{width:19px;height:19px;accent-color:#333;cursor:pointer}label{cursor:pointer}summary{cursor:pointer}table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:8px 2px;border-bottom:1px solid #eee;text-align:center}td:first-child,th:first-child{text-align:left;width:60%}.bars{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:12px 0}dialog{border:0;border-radius:24px;width:min(435px,94vw);padding:28px}dialog::backdrop{background:#0006}dialog label{display:block;margin:10px 0}dialog input,dialog select{display:block;width:100%}.done{text-decoration:line-through;color:#777}button{transition:background .5s ease}@media(prefers-reduced-motion:reduce){*{transition:none!important}}@media(max-width:600px){main{padding:16px 12px}section,.hero{padding:22px}.num{font-size:64px}td:first-child{width:52%}}
+
+.dashboard{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:18px;align-items:start}.dashboard section{padding:24px;min-width:0}.dashboard h2{font-size:22px;letter-spacing:-.035em}.dashboard .tools{gap:5px}.dashboard .tools button,.dashboard #add{background:#f3f3f5;border:0;color:#39393c}.dashboard #todayBtn{background:#252528;color:white}.dashboard #day{font-size:14px}.metrics{display:grid;grid-template-columns:repeat(3,1fr);border-block:1px solid #eee;padding:12px 0;margin:12px 0;font-variant-numeric:tabular-nums}.metrics div+div{border-left:1px solid #eee;padding-left:16px}.metrics small{display:block;font-size:12px}.metrics b{font-size:22px}.metrics em{font:normal 12px system-ui;color:#666}.dashboard #summary,.dashboard summary{font-size:13px}.s0{--course:#557AB5}.s1{--course:#518B76}.s2{--course:#B28B50}.task{display:flex;gap:8px;align-items:center;background:#f6f6f8;border:0;border-left:4px solid var(--course);border-radius:10px;padding:12px 8px;margin:8px 0}.task label{flex:1;display:flex;align-items:center;gap:8px;min-width:0}.task input{flex:none}.task strong{display:block;font-size:16px;line-height:1.4;overflow-wrap:anywhere}.task small{display:block;font-size:12px;margin-top:4px}.task i{font-style:normal;color:var(--course);font-weight:600}.task .done{color:#747478;font-weight:500}.edit{background:transparent;border:0;font-weight:bold;color:#68686b;padding:8px}.dashboard article{padding:14px 0}.dashboard article:first-child{margin-top:14px}.dashboard h3{color:var(--course);font-size:16px}.bars{grid-template-columns:1fr;gap:5px;margin:8px 0}.bars small{display:grid;grid-template-columns:64px 1fr 34px;gap:8px;align-items:center;font-size:12px}.bars .fill{background:var(--course)}.bars span{text-align:right}.dashboard td button{border:0;background:transparent;padding:5px;text-align:left}.dashboard #add{font-size:12px}.dashboard article details[open] table{margin-top:8px}@media(max-width:800px){.dashboard{grid-template-columns:1fr;gap:0}.dashboard section{padding:20px}}
+</style><main><header><b>期末复习看板</b><small id="now"></small></header><section class="hero"><small>考试倒计时 · 2027 年 1 月 3 日</small><div class="row"><h1>距离期末开考</h1><div><span class="num" id="left"></span> 天</div></div><div class="track"><div id="remaining" class="fill"></div></div><small id="timeline"></small></section>
+<div class="dashboard"><section><h2>每日复习排期</h2><div class="tools"><button id="prev" aria-label="前一天">‹</button><input type="date" id="day" aria-label="查看日期"><button id="next" aria-label="后一天">›</button><button id="todayBtn" class="primary">今天</button></div><div class="metrics" id="metrics"></div><p id="summary"></p><div id="tasks"></div><details id="late"><summary></summary><div></div></details></section>
+<section><div class="row"><h2>三科章节进度</h2><button id="add">＋ 添加章节</button></div><div id="courses"></div><details><summary>排期依据与待确认范围</summary><p>12 月 7 日起按单份课件推进，每天最多一份新课件；独立解题另排。周三、周四仅安排医学数字信号处理。医学数字信号处理依据「A期末复习课件」第 1–8 章，配合采样、频谱、DFT 卷积及 FIR 实验。计算方法依据第 01–11 讲和作业 01。数据结构依据第 01–29 份讲义、第九至十二次课堂练习及期中大题精编。计算方法期中分界、第 11 讲之后的内容和三科最终考试范围待确认。综合训练使用上述资料自行组题。</p></details></section></div><details style="margin-top:16px"><summary>迁移学习记录</summary><div class="tools"><button id="exportData">导出进度</button><button id="importData">导入进度</button><input hidden id="backupFile" type="file" accept=".json,application/json"></div><small>在原浏览器导出 JSON，再在新设备或新网址导入。导入前可先导出当前进度作为备份。</small></details><p id="notice" role="status"></p></main>
+<dialog id="editor"><form id="form"><h2>章节与任务</h2><label>科目<select id="subject"></select></label><label>章节或知识点<input id="titleInput" type="text" required maxlength="160"></label><div id="fields"></div><div class="tools"><button type="button" id="cancel">取消</button><button class="primary">保存</button></div></form></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), names=['医学数字信号处理','计算方法','数据结构'],steps=['学习与笔记','独立解题'],key='final-review-2027-01-v2',ms=86400000;
+const iso=n=>n>31?'2027-01-0'+(n-31):'2026-12-'+String(n).padStart(2,'0');
+const plan=[
+ [
+  0,
+  "1章 · DSP概论",
+  7,
+  9,
+  60,
+  25
+ ],
+ [
+  0,
+  "2章-1 · 基本信号和运算",
+  8,
+  10,
+  100,
+  45
+ ],
+ [
+  0,
+  "2章-2 · 系统和性质",
+  9,
+  11,
+  90,
+  45
+ ],
+ [
+  0,
+  "2章-3 · 系统运算",
+  10,
+  12,
+  105,
+  45
+ ],
+ [
+  0,
+  "3章-1 · DTFT定义及变换性质",
+  11,
+  13,
+  110,
+  45
+ ],
+ [
+  0,
+  "3章-2 · 基于DTFT的LTI系统分析",
+  12,
+  14,
+  105,
+  45
+ ],
+ [
+  0,
+  "3章-3 · 信号采样与重建",
+  14,
+  16,
+  100,
+  45
+ ],
+ [
+  0,
+  "4章-1 · 双边Z变换及其性质",
+  15,
+  17,
+  115,
+  45
+ ],
+ [
+  0,
+  "4章-2 · Z域的系统表示及单边Z变换",
+  16,
+  18,
+  105,
+  45
+ ],
+ [
+  0,
+  "5章-1 · DFT与其他傅里叶变换的区别和联系",
+  17,
+  19,
+  90,
+  45
+ ],
+ [
+  0,
+  "5章-2 · 离散傅里叶变换（DFT）的定义与性质",
+  18,
+  20,
+  110,
+  45
+ ],
+ [
+  0,
+  "5章-3 · 快速傅里叶变换（FFT）",
+  19,
+  21,
+  115,
+  45
+ ],
+ [
+  0,
+  "6章-1-具有线性相位特点的FIR滤波器",
+  21,
+  23,
+  105,
+  45
+ ],
+ [
+  0,
+  "6章-2 · 窗口设计法",
+  22,
+  24,
+  105,
+  45
+ ],
+ [
+  0,
+  "7章-1 · 模拟滤波器的特点和设计思路",
+  23,
+  25,
+  100,
+  45
+ ],
+ [
+  0,
+  "7章-2 · 设计示例和几类特殊的滤波器",
+  24,
+  26,
+  105,
+  45
+ ],
+ [
+  0,
+  "8章-1 · IIR滤波器结构",
+  25,
+  27,
+  90,
+  45
+ ],
+ [
+  0,
+  "8章-2 · FIR滤波器结构",
+  26,
+  28,
+  90,
+  45
+ ],
+ [
+  1,
+  "误差与直接法 · 有效数字、列主元消去及 LU 分解",
+  7,
+  8,
+  50,
+  30
+ ],
+ [
+  2,
+  "期中回顾 · 表的插删、栈与队列、串匹配",
+  7,
+  8,
+  50,
+  30
+ ],
+ [
+  1,
+  "直接法选用 · 平方根法与三对角追赶法",
+  7,
+  8,
+  50,
+  40
+ ],
+ [
+  2,
+  "数组、特殊矩阵压缩与广义表",
+  8,
+  11,
+  40,
+  30
+ ],
+ [
+  1,
+  "Lagrange 插值、余项与分段插值",
+  11,
+  13,
+  40,
+  40
+ ],
+ [
+  2,
+  "树 · 遍历重建、森林及赫夫曼编解码",
+  12,
+  14,
+  50,
+  45
+ ],
+ [
+  1,
+  "Newton 插值 · 均差表、差分与等距节点",
+  13,
+  15,
+  70,
+  50
+ ],
+ [
+  2,
+  "图 · 存储、遍历与最小生成树",
+  7,
+  12,
+  30,
+  40
+ ],
+ [
+  1,
+  "Hermite 插值与三次样条的条件",
+  13,
+  15,
+  50,
+  40
+ ],
+ [
+  2,
+  "图 · 最短路径、拓扑排序与关键路径",
+  14,
+  18,
+  50,
+  40
+ ],
+ [
+  1,
+  "最小二乘拟合 · 建立并求解正规方程",
+  18,
+  20,
+  40,
+  40
+ ],
+ [
+  2,
+  "查找 · 折半、排序树、平衡树、B 树与哈希",
+  19,
+  21,
+  50,
+  40
+ ],
+ [
+  2,
+  "排序 · 插入、快速、选择与归并的中间序列",
+  20,
+  22,
+  65,
+  50
+ ],
+ [
+  1,
+  "作业回练 · 比较消去、分解与插值的计算误差",
+  20,
+  22,
+  50,
+  30
+ ],
+ [
+  0,
+  "综合训练 · 从采样频谱到滤波器结构，整理错因后闭卷重做",
+  28,
+  32,
+  95,
+  120
+ ],
+ [
+  1,
+  "综合训练 · 直接法、插值与拟合混合题",
+  28,
+  32,
+  95,
+  120
+ ],
+ [
+  2,
+  "综合训练 · 树图手推、查找与排序算法书写",
+  29,
+  33,
+  120,
+  120
+ ],
+ [
+  0,
+  "查漏补缺 · 从卷积、Z 变换与 DFT 错题各选一题",
+  30,
+  31,
+  120,
+  120
+ ]
+];
+let rows=plan.map(([s,n,a,b,x,y])=>({s,n,d:[iso(a),iso(b)],m:[x,y],c:[false,false]}));
+try{const saved=localStorage.getItem(key);if(saved)rows=JSON.parse(saved);else {const previous=JSON.parse(localStorage.getItem("final-review-2027-01-v1")||"[]");for(const r of rows){const match=previous.find(p=>p.s===r.s&&p.n===r.n);if(match)r.c=match.c}}}catch{$('notice').textContent='无法读取本地记录，已显示初始排期。'}
+const beijing=()=>new Date(Date.now()+8*3600000).toISOString().slice(0,10), shift=(d,n)=>new Date(Date.parse(d)+n*ms).toISOString().slice(0,10),esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let today=beijing(),editing=-1;$('day').value=today;
+function save(){try{localStorage.setItem(key,JSON.stringify(rows))}catch{$('notice').textContent='浏览器未能保存，请检查本地存储权限。'}render()}
+function box(i,j){return '<input type="checkbox" data-i="'+i+'" data-j="'+j+'" aria-label="'+esc(rows[i].n)+' '+steps[j]+'" '+(rows[i].c[j]?'checked':'')+'>'}
+function render(){const day=$('day').value,days=Math.max(0,(Date.parse(iso(34))-Date.parse(today))/ms),week=14+Math.floor((Date.parse(today)-Date.parse('2026-11-30'))/ms/7);
+$('now').textContent=today+' · 第 '+week+' 教学周';$('left').textContent=days;$('remaining').style.width=Math.min(100,days/31*100)+'%';$('timeline').textContent=days===0?'考试期已开始':(days<=7?'最后冲刺 · ':'')+'备考时间剩余 '+Math.min(100,Math.round(days/31*100))+'%';
+let current=[],late=[],minutes=0,count=0;rows.forEach((r,i)=>r.d.forEach((d,j)=>{if(d!==day&&(d>=today||r.c[j]))return;const html='<div class="task s'+r.s+'"><label>'+box(i,j)+'<span><strong class="'+(r.c[j]?'done':'')+'">'+esc(r.n)+'</strong><small><i>'+names[r.s]+'</i> · '+steps[j]+' · '+r.m[j]+' 分钟</small></span></label><button class="edit" data-edit="'+i+'" aria-label="编辑排期：'+esc(r.n)+'" title="编辑排期">···</button></div>';if(d===day){minutes+=r.m[j];count+=Number(r.c[j]);current.push(html)}if(d<today&&!r.c[j])late.push('<small>'+d+'</small>'+html)}));
+const flex=[3,4].includes(new Date(day).getUTCDay());$('metrics').innerHTML='<div><small>已完成</small><b>'+count+'</b><em> / '+current.length+' 项</em></div><div><small>计划时长</small><b>'+minutes+'</b><em> 分钟</em></div><div><small>完成比例</small><b>'+(current.length?Math.round(count/current.length*100):0)+'</b><em> %</em></div>';$('summary').textContent=current.length?(minutes<240&&!flex?'预留 '+(240-minutes)+' 分钟缓冲':''):flex?'医学数字信号处理机动时间，可补做本课错题。':'当天暂无任务。';$('tasks').innerHTML=current.join('');$('late').hidden=!late.length;$('late').firstElementChild.textContent='逾期未完成 · '+late.length+' 项';$('late').lastElementChild.innerHTML=late.join('');
+const open=[...$('courses').querySelectorAll('details')].map(x=>x.open);
+$('courses').innerHTML=names.map((name,s)=>{const group=rows.map((r,i)=>({r,i})).filter(x=>x.r.s===s);return '<article class="s'+s+'"><h3>'+name+'</h3><div class="bars">'+steps.map((step,j)=>{let p=Math.round(100*group.filter(x=>x.r.c[j]).length/group.length);return '<small>'+step+'<div class="track"><div class="fill" style="width:'+p+'%"></div></div><span>'+p+'%</span></small>'}).join('')+'</div><details '+(open[s]?'open':'')+'><summary>查看 '+group.length+' 个复习单元</summary><table><tr><th>章节</th><th>学习与笔记</th><th>独立解题</th></tr>'+group.map(({r,i})=>'<tr><td><button data-edit="'+i+'">'+esc(r.n)+'</button></td><td>'+box(i,0)+'</td><td>'+box(i,1)+'</td></tr>').join('')+'</table></details></article>'}).join('')}
+$('subject').innerHTML=names.map((n,i)=>'<option value="'+i+'">'+n+'</option>').join('');
+$('fields').innerHTML=steps.map((n,j)=>'<label>'+n+'日期<input type="date" required id="d'+j+'"></label><label>预计分钟<input type="number" required min="1" max="1440" id="m'+j+'"></label>').join('');
+function edit(i){editing=i;const r=rows[i]||{s:0,n:'',d:[$('day').value,shift($('day').value,2)],m:[90,60]};$('subject').value=r.s;$('titleInput').value=r.n;steps.forEach((_,j)=>{$('d'+j).value=r.d[j];$('m'+j).value=r.m[j]});$('editor').showModal()}
+$('form').onsubmit=e=>{e.preventDefault();const n=$('titleInput').value.trim();if(!n)return $('titleInput').focus();const r={s:Number($('subject').value),n,d:steps.map((_,j)=>$('d'+j).value),m:steps.map((_,j)=>Number($('m'+j).value)),c:rows[editing]?.c||[false,false]};if(editing<0)rows.push(r);else rows[editing]=r;$('editor').close();save()};
+document.onchange=e=>{const t=e.target;if(t.dataset.i!==undefined){rows[t.dataset.i].c[t.dataset.j]=t.checked;save()}};
+document.onclick=e=>{if(e.target.dataset.edit!==undefined)edit(Number(e.target.dataset.edit))};$('add').onclick=()=>edit(-1);$('cancel').onclick=()=>$('editor').close();$('day').onchange=()=>{if(!$('day').value)$('day').value=today;render()};function select(d){$('day').value=d;render()}$('prev').onclick=()=>select(shift($('day').value,-1));$('next').onclick=()=>select(shift($('day').value,1));$('todayBtn').onclick=()=>select(today);setInterval(()=>{const d=beijing();if(d!==today){if($('day').value===today)$('day').value=d;today=d;render()}},1000);render();
+
+function validRecord(r){
+  const pair=(v,check)=>Array.isArray(v)&&v.length===2&&v.every(check);
+  const date=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d;
+  return r&&[0,1,2].includes(r.s)&&typeof r.n==='string'&&r.n.trim()&&pair(r.d,date)&&pair(r.m,v=>Number.isInteger(v)&&v>0&&v<=1440)&&pair(r.c,v=>typeof v==='boolean');
+}
+$('exportData').onclick=()=>{
+  const blob=new Blob([JSON.stringify({format:'study-dashboard',version:1,rows},null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob),link=document.createElement('a');
+  link.href=url;link.download='学习进度-'+beijing()+'.json';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+};
+$('importData').onclick=()=>$('backupFile').click();
+$('backupFile').onchange=async e=>{
+  const input=e.target,file=input.files[0];if(!file)return;
+  try{
+    const backup=JSON.parse(await file.text());
+    if(backup.format!=='study-dashboard'||backup.version!==1||!Array.isArray(backup.rows)||!backup.rows.length||!backup.rows.every(validRecord))throw Error('文件格式或记录无效');
+    const completed=backup.rows.reduce((n,r)=>n+r.c.filter(Boolean).length,0);
+    if(!confirm('用备份中的 '+backup.rows.length+' 个单元、'+completed+' 项已完成步骤替换当前设备的记录？'))return;
+    localStorage.setItem(key,JSON.stringify(backup.rows));rows=backup.rows;render();$('notice').textContent='学习记录已导入。';
+  }catch(error){$('notice').textContent='导入失败：'+error.message;}
+  finally{input.value='';}
+};
+</script></html>
